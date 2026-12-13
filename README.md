@@ -1,13 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="img/logo-dark.png">
-    <img src="img/logo-light.png" alt="Open Fluxbot logo" width="140">
-  </picture>
+  <img src="img/logo.svg" alt="Open Fluxbot logo" width="120">
 </p>
 
 <h1 align="center">Open Fluxbot</h1>
 
-<p align="center"><b>An open soil CO₂ flux chamber for ecological restoration monitoring</b></p>
+<p align="center"><b>An open soil CO₂ flux chamber for soil carbon monitoring within ecological restoration</b></p>
 
 <p align="center">
   <a href="https://github.com/zane-lazare/fluxbot/releases/latest"><img src="https://img.shields.io/github/v/release/zane-lazare/fluxbot?label=release&color=3d7ea6" alt="Latest release"></a>
@@ -15,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-lightgrey" alt="MIT licence"></a>
 </p>
 
-Open Fluxbot is an open soil CO2 flux sensor for ecological restoration monitoring. It is a standalone,
+Open Fluxbot is an open soil CO2 flux sensor for soil carbon monitoring within ecological restoration. It is a standalone,
 battery-powered chamber which stays in the ground: at a set interval it closes its lid, records the rise in CO2
 inside the sealed chamber, opens again and stores the result on an SD card. A field worker then swipes a magnet
 over the lid of the ground box and downloads the stored measurement cycles over Bluetooth Low Energy with the companion Android app.
