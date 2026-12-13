@@ -1,0 +1,159 @@
+# Builds the firmware from this commit, signs it and puts the files on a draft
+# release. Started by hand; the signing job waits for an approval.
+name: Firmware release
+
+on: workflow_dispatch
+
+permissions: {}
+
+concurrency:
+  group: firmware-release
+
+defaults:
+  run:
+    shell: bash # also turns pipefail on
+
+env:
+  # nRF Connect SDK v3.2.3 toolchain
+  TOOLCHAIN: ghcr.io/nrfconnect/sdk-nrf-toolchain@sha256:397bac78a3e3825ce30443d4cd28c377ea6e5a28910200820967b648d95f88bb
+  EXTRA_OVERLAY: /work/fluxbot/firmware/boards/xiao_ble_nrf52840_fluxbot_dev_miso_bodge.overlay
+  # SPI3 MISO pin setting in the application
+  MISO_WORD: "0x06000009"
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: fluxbot
+          persist-credentials: false
+
+      - name: Fetch the SDK
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work --entrypoint bash "$TOOLCHAIN" -ec '
+            git config --global --add safe.directory "*"
+            west init -l --mf firmware/west.yml fluxbot
+            west update --narrow -o=--depth=1'
+
+      - name: Build MCUboot and the application
+        run: |
+          docker run --rm --network none -v "$PWD:/work" -w /work/fluxbot/firmware \
+            -e EXTRA_OVERLAY -e DFU_OUT=/work/out -e ZEPHYR_BASE=/work/zephyr \
+            --entrypoint bash "$TOOLCHAIN" -ec '
+            git config --global --add safe.directory "*"
+            bash tools/build_dfu.sh --build-only dfu/signing-pub.pem'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            out/build-app/zephyr/zephyr.bin
+            out/build-app/zephyr/zephyr.hex
+            out/build-app/zephyr/zephyr.elf
+            out/build-mcuboot/zephyr/zephyr.hex
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: firmware-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: fluxbot
+          persist-credentials: false
+
+      - name: Fetch imgtool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nrfconnect/sdk-mcuboot
+          ref: 252d7bbd7909a79b97c152f0f55b3b462f0268ee # ncs-v3.2.3
+          path: mcuboot
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Fetch uf2conv
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nrfconnect/sdk-zephyr
+          ref: c4c75f71e70962ba698568085cb233235acda055 # ncs-v3.2.3
+          path: zephyr
+          sparse-checkout: scripts/build
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+          path: out
+
+      - name: Read the version
+        run: |
+          field() { sed -n "s/^$1 *= *//p" fluxbot/firmware/VERSION; }
+          version="$(field VERSION_MAJOR).$(field VERSION_MINOR).$(field PATCHLEVEL)"
+          tweak="$(field VERSION_TWEAK)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$tweak" == 0 ]]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "SHORT=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+          docker pull -q "$TOOLCHAIN"
+
+      - name: Sign
+        env:
+          KEY_PEM: ${{ secrets.FIRMWARE_SIGNING_KEY }}
+          KEY_PASSPHRASE: ${{ secrets.FIRMWARE_SIGNING_PASSPHRASE }}
+        run: |
+          umask 077
+          keydir="$(mktemp -d "$RUNNER_TEMP/key.XXXXXX")"
+          trap 'rm -rf "$keydir"' EXIT
+          printf '%s\n' "$KEY_PEM" | openssl pkey -passin env:KEY_PASSPHRASE -out "$keydir/key.pem"
+          docker run --rm --network none -v "$keydir:/key:ro" -v "$PWD:/work" -w /work \
+            --entrypoint bash "$TOOLCHAIN" -ec '
+            python3 fluxbot/firmware/tools/dfu_package.py \
+              --app-build out/build-app --mcuboot-build out/build-mcuboot \
+              --mcuboot-dir mcuboot --uf2conv zephyr/scripts/build/uf2conv.py \
+              --key /key/key.pem --verify-key fluxbot/firmware/dfu/signing-pub.pem \
+              --version "$0+0" --out signed' "$VERSION"
+
+      - name: Check the signed files
+        run: |
+          docker run --rm --network none -v "$PWD:/work" -w /work \
+            --entrypoint bash "$TOOLCHAIN" -ec '
+            python3 fluxbot/firmware/tools/dfu_verify.py \
+              --update "signed/fluxbot-$0-update.bin" \
+              --first-install "signed/fluxbot-$0-first-install.hex" \
+              --mcuboot-dir mcuboot --key fluxbot/firmware/dfu/signing-pub.pem \
+              --other-key mcuboot/root-ec-p256.pem \
+              --version "$0" --commit "$1" --word "$2"' "$VERSION" "$SHORT" "$MISO_WORD"
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="fw-$VERSION-$SHORT"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::a release for $tag already exists; delete it first to sign again"
+            exit 1
+          fi
+          cd signed
+          files=("fluxbot-$VERSION-update.bin" "fluxbot-$VERSION-first-install.uf2"
+                 "fluxbot-$VERSION-first-install.hex")
+          {
+            echo "Firmware $VERSION, built from commit $GITHUB_SHA."
+            echo
+            echo '```'
+            sha256sum "${files[@]}"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          # A pre-release never becomes the "latest" release, which the app
+          # download link points at.
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --prerelease --title "Firmware $VERSION ($SHORT)" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
