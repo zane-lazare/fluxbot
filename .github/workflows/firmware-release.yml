@@ -137,9 +137,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="fw-$VERSION-$SHORT"
+          tag="fw-v$VERSION"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::a release for $tag already exists; delete it first to sign again"
+            echo "::error::a release for $tag already exists: delete it if it is still a draft, or raise the version if it is published"
+            exit 1
+          fi
+          # A tag left behind by a deleted release would pin this one to the
+          # old commit.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::the tag $tag already exists: raise the version"
             exit 1
           fi
           cd signed
@@ -153,7 +159,8 @@ jobs:
             echo '```'
           } > "$RUNNER_TEMP/notes.md"
           # A pre-release never becomes the "latest" release, which the app
-          # download link points at.
+          # download link points at. --latest=false is not enough: GitHub
+          # decides that when the draft is published, not here.
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --draft --prerelease --title "Firmware $VERSION ($SHORT)" \
             --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
