@@ -18,7 +18,7 @@
 Open Fluxbot is an open soil CO2 flux sensor for ecological restoration monitoring. It is a standalone,
 battery-powered chamber which stays in the ground: at a set interval it closes its lid, records the rise in CO2
 inside the sealed chamber, opens again and stores the result on an SD card. A field worker then swipes a magnet
-over the lid and downloads the stored measurement cycles over Bluetooth Low Energy with the companion Android app.
+over the lid of the ground box and downloads the stored measurement cycles over Bluetooth Low Energy with the companion Android app.
 
 <p align="center">
   <img src="img/20261213_175345.jpg" alt="An Open Fluxbot chamber on its display stand" width="29%">
@@ -34,7 +34,7 @@ over the lid and downloads the stored measurement cycles over Bluetooth Low Ener
 1. Open the download link on the phone (Android 7.0 or later) and tap the downloaded file to install it.
 2. The first time, Android asks you to allow your browser or file manager to install unknown apps; allow it once.
    Later versions from the same link install over the top and keep your data.
-3. To connect to a unit, open the app, swipe a magnet over the unit's lid so that it starts advertising, and tap
+3. To connect to a unit, open the app, swipe a magnet over the lid of the ground box so that it starts advertising, and tap
    the unit in the scan list. The app asks for the unit's pairing passkey on the first connection; the passkey is
    given with the unit and is not published here.
 
