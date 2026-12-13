@@ -1,0 +1,73 @@
+# Fluxbot logic-analyzer wiring + capture config.
+#
+# The analyzer's channel NAMES (left column of [channels]) are NOT the XIAO pin
+# labels. They are whatever `fluxlogic.py scan` reports for the SLogic16U3.
+# Reconcile them against real `scan` output on your own analyzer (see setup.md).
+
+[bundle]
+# sigrok-cli.exe to run. The default is a PATH lookup; point the
+# FLUXLOGIC_SIGROK env var at your build instead (Windows path, forward slashes
+# OK, e.g. C:/Users/<you>/msys64/mingw64/bin/sigrok-cli.exe; see setup.md), or
+# set a full path here.
+sigrok_exe = "sigrok-cli.exe"
+driver = "sipeed-slogic-analyzer"   # confirmed via scan
+
+[capture]
+# Confirmed via `show`: supported 5,8,10,16,20,25,32,40,50,80,100 MHz.
+# 10 MHz = 2.5x oversampling of the 4 MHz SD SPI clock; ample for 100 kHz I2C.
+samplerate = "10 MHz"
+# Device exposes voltage_threshold as a low-high pair. "1.6-1.6" = 1.6 V,
+# about mid-rail for the board's 3.3 V logic (the nRF52 calls a high from
+# 0.7 x VDD = 2.3 V, so a threshold above that would see slow I2C rising edges
+# late). The device default, 1.7 V, also works.
+threshold = "1.6-1.6"
+default_time_ms = 2000
+
+# Canonical full map: analyzer channel name -> board signal.
+[channels]
+D4  = "i2c_sda"     # XIAO D4 / P0.04
+D5  = "i2c_scl"     # XIAO D5 / P0.05
+# SD/SPI (spi3) signal->XIAO mapping is fixed by the overlay
+# (firmware/boards/xiao_ble_nrf52840.overlay):
+# SCK=D8/P1.13, MISO=D9/P1.14, MOSI=D10/P1.15; CS=D7/P1.12 via cs-gpios.
+# Pin comments below follow that map (servo=D0, reed=D1, buck5v_en=D2,
+# hall/VBAT=D3). The analyzer-channel numbers are one bench's clip-up --
+# confirm the physical clip-up before trusting a capture.
+D8  = "sd_sck"      # spi3 SPIM_SCK,  XIAO D8 / P1.13
+D9  = "sd_miso"     # spi3 SPIM_MISO, XIAO D9 / P1.14
+D10 = "sd_mosi"     # spi3 SPIM_MOSI, XIAO D10 / P1.15
+D11 = "sd_cs"       # spi3 cs-gpios,  XIAO D7 / P1.12 (active low)
+D6  = "sd_en"       # XIAO D6 / P1.11 (sd-power-gpios, active low)
+D0  = "servo_pwm"   # XIAO D0 / P0.02
+D2  = "buck5v_en"   # XIAO D2 / P0.28
+# CO2 UART not used on this board (production CO2 is the Sunrise I2C sensor).
+# DC/slow signals for rail and switch observation. Channel choice is free
+# (D13/D14 were unused); reconcile against the physical clip-up when wired.
+D13 = "reed"        # XIAO D1 / P0.03 (reed switch, wake source)
+D14 = "hall"        # XIAO D3 / P0.29 (hall out; SHARED with battery ADC divider, AIN5)
+
+# Per-bus subsets: which board signals each preset decodes.
+[profiles.i2c]
+signals = ["i2c_sda", "i2c_scl"]
+
+[profiles.sd]
+signals = ["sd_cs", "sd_sck", "sd_miso", "sd_mosi", "sd_en"]
+
+# Combined capture for `check all`: one trace, decoded as both i2c and sd.
+[profiles.all]
+signals = ["i2c_sda", "i2c_scl", "sd_cs", "sd_sck", "sd_miso", "sd_mosi", "sd_en"]
+
+[profiles.servo]
+signals = ["servo_pwm", "buck5v_en"]
+
+# Capture-only (no `check`): rails + switches for eyeballing gating timing,
+# e.g. sd_en toggling around a power-cycle, buck5v_en around a lid move.
+[profiles.power]
+signals = ["buck5v_en", "sd_en", "reed", "hall"]
+
+# Expected I2C devices: 7-bit address -> human name. Used by `check i2c`.
+# Addresses match firmware/boards/*.overlay.
+[i2c_devices]
+0x6A = "CO2 (Sunrise)"  # provisioned addr (factory default 0x68 collides with the RTC)
+0x68 = "DS3231 RTC"
+0x76 = "BME280"

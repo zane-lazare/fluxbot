@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+# West manifest for the Open Fluxbot firmware: nRF Connect SDK v3.2.3, limited
+# to the projects which the default, debug and DFU builds use. See README.md
+# for the commands.
+manifest:
+  version: "1.0"
+
+  remotes:
+    - name: ncs
+      url-base: https://github.com/nrfconnect
+
+  projects:
+    - name: nrf
+      repo-path: sdk-nrf
+      remote: ncs
+      revision: v3.2.3
+      import:
+        name-allowlist:
+          - cmsis_6
+          - fatfs
+          - hal_nordic
+          - mbedtls
+          - mcuboot
+          - nrfxlib
+          - oberon-psa-crypto
+          - segger
+          - zcbor
+          - zephyr
+
+  self:
+    path: fluxbot

@@ -1,0 +1,13 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/InterTight.ttf",
+      "sha1": "0199b534fc6db5a35f44f19297650ee6d23bfec2"
+    },
+    {
+      "path": "assets/fonts/JetBrainsMono.ttf",
+      "sha1": "bef242b36d905170007caed53cd6a07775dbfb82"
+    }
+  ]
+}

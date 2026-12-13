@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Fluxbot BLE UUID Definitions
+    Import into nRF Connect: Settings > Custom UUIDs > Import
+
+    UUID scheme: 464C5558-XXXX-1000-8000-00805F9B34FB
+    where XXXX identifies the service (0001) or characteristic (0002-002E)
+
+    dev/fluxbot-uuids.json is the source of truth; keep this file in step
+    with it.
+-->
+<uuids>
+    <!-- Fluxbot Primary Service -->
+    <uuid value="464C5558-0001-1000-8000-00805F9B34FB" name="Fluxbot Service" />
+
+    <!-- Characteristics -->
+    <uuid value="464C5558-0002-1000-8000-00805F9B34FB" name="Device ID" />
+    <uuid value="464C5558-0003-1000-8000-00805F9B34FB" name="Site ID" />
+    <uuid value="464C5558-0004-1000-8000-00805F9B34FB" name="Battery mV" />
+    <uuid value="464C5558-0005-1000-8000-00805F9B34FB" name="Cycle Count" />
+    <uuid value="464C5558-0006-1000-8000-00805F9B34FB" name="Last Collected" />
+    <uuid value="464C5558-0007-1000-8000-00805F9B34FB" name="Cycle Data" />
+    <uuid value="464C5558-0008-1000-8000-00805F9B34FB" name="Cycle Request" />
+    <uuid value="464C5558-0009-1000-8000-00805F9B34FB" name="Live Reading" />
+    <uuid value="464C5558-000A-1000-8000-00805F9B34FB" name="Time Sync" />
+    <uuid value="464C5558-000B-1000-8000-00805F9B34FB" name="Status" />
+    <uuid value="464C5558-000C-1000-8000-00805F9B34FB" name="Change Passkey" />
+    <uuid value="464C5558-000D-1000-8000-00805F9B34FB" name="Servo Position" />
+    <uuid value="464C5558-000E-1000-8000-00805F9B34FB" name="Servo Hold" />
+    <uuid value="464C5558-000F-1000-8000-00805F9B34FB" name="Save Open Position" />
+    <uuid value="464C5558-0010-1000-8000-00805F9B34FB" name="Save Closed Position" />
+    <uuid value="464C5558-0011-1000-8000-00805F9B34FB" name="Save Rest Position" />
+    <uuid value="464C5558-0012-1000-8000-00805F9B34FB" name="Wake Interval (min)" />
+    <uuid value="464C5558-0013-1000-8000-00805F9B34FB" name="Cycle Offset (min)" />
+    <uuid value="464C5558-0014-1000-8000-00805F9B34FB" name="Baseline Duration (min)" />
+    <uuid value="464C5558-0015-1000-8000-00805F9B34FB" name="Baseline Interval (sec)" />
+    <uuid value="464C5558-0016-1000-8000-00805F9B34FB" name="Burst Duration (min)" />
+    <uuid value="464C5558-0017-1000-8000-00805F9B34FB" name="Burst Interval (sec)" />
+    <uuid value="464C5558-0018-1000-8000-00805F9B34FB" name="Test Cycle" />
+    <uuid value="464C5558-0019-1000-8000-00805F9B34FB" name="Live Sample" />
+    <uuid value="464C5558-001A-1000-8000-00805F9B34FB" name="Chamber Volume (mL)" />
+    <uuid value="464C5558-001B-1000-8000-00805F9B34FB" name="Chamber Area (cm²)" />
+    <uuid value="464C5558-001C-1000-8000-00805F9B34FB" name="CO2 Calibrate" />
+    <uuid value="464C5558-001D-1000-8000-00805F9B34FB" name="Last Cycle Status" />
+    <uuid value="464C5558-001E-1000-8000-00805F9B34FB" name="Device Time" />
+    <uuid value="464C5558-001F-1000-8000-00805F9B34FB" name="Servo Open Position (us)" />
+    <uuid value="464C5558-0020-1000-8000-00805F9B34FB" name="Servo Closed Position (us)" />
+    <uuid value="464C5558-0021-1000-8000-00805F9B34FB" name="Servo Rest Position (us)" />
+    <uuid value="464C5558-0022-1000-8000-00805F9B34FB" name="Start Mode" />
+    <uuid value="464C5558-0023-1000-8000-00805F9B34FB" name="Disconnect Reason" />
+    <uuid value="464C5558-0024-1000-8000-00805F9B34FB" name="Lid State" />
+    <uuid value="464C5558-0025-1000-8000-00805F9B34FB" name="Servo Rest Enabled" />
+    <uuid value="464C5558-0026-1000-8000-00805F9B34FB" name="Servo Move Duration" />
+    <uuid value="464C5558-0027-1000-8000-00805F9B34FB" name="Live Readings Stream" />
+    <uuid value="464C5558-0028-1000-8000-00805F9B34FB" name="Idle Timeout sec" />
+    <uuid value="464C5558-0029-1000-8000-00805F9B34FB" name="Alarm" />
+    <uuid value="464C5558-002A-1000-8000-00805F9B34FB" name="Data File Identity" />
+    <uuid value="464C5558-002B-1000-8000-00805F9B34FB" name="Last Calibration" />
+    <uuid value="464C5558-002C-1000-8000-00805F9B34FB" name="Data Files" />
+    <uuid value="464C5558-002D-1000-8000-00805F9B34FB" name="Power Off" />
+    <uuid value="464C5558-002E-1000-8000-00805F9B34FB" name="New Data File" />
+</uuids>

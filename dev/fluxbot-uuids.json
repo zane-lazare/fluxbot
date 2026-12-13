@@ -1,0 +1,235 @@
+[
+    {
+        "uuid": "464C5558-0001-1000-8000-00805F9B34FB",
+        "name": "Fluxbot Service",
+        "description": "Advertised on Coded PHY S8 with the complete name (device_id) and 15 bytes of manufacturer data, advert format 2. Bytes (index from the start of the manufacturer data): 0-1 company ID 0xFFFF; 2 advert format (2); 3-4 device_id hash, u16 LE (djb2 truncated); 5 legacy packed version (major << 4 | minor, which overflows above minor 15; kept unchanged for format-1 parsers, so new parsers ignore it); 6 battery, 0 = absent, else 8000 + b x 5000 / 255 mV; 7 last cycle status flags; 8-9 cycle count, u16 LE; 10 mode (0x00 normal, 0x02 last-cycle error, 0x03 low battery, 0x05 running on defaults); 11 data-loss alarm flags; 12 firmware major; 13 firmware minor; 14 firmware patch. Format 1 was the first 12 bytes only, with byte 2 = 1. Parsers which receive the payload with the company ID stripped see every index shifted down by 2. ATT errors on config writes (every writable setting): 0x03 running on defaults (config never loaded from the card, saves disabled); 0x13 value rejected; 0x0E the card write failed and the value was not kept (firmware 0.20.0+); 0x81 the SD card was swapped while powered and the device has not yet loaded the new card's settings (firmware 0.20.0+, cleared at the next disconnect)."
+    },
+    {
+        "uuid": "464C5558-0002-1000-8000-00805F9B34FB",
+        "name": "Device ID"
+    },
+    {
+        "uuid": "464C5558-0003-1000-8000-00805F9B34FB",
+        "name": "Site ID"
+    },
+    {
+        "uuid": "464C5558-0004-1000-8000-00805F9B34FB",
+        "name": "Battery mV"
+    },
+    {
+        "uuid": "464C5558-0005-1000-8000-00805F9B34FB",
+        "name": "Cycle Count"
+    },
+    {
+        "uuid": "464C5558-0006-1000-8000-00805F9B34FB",
+        "name": "Last Collected"
+    },
+    {
+        "uuid": "464C5558-0007-1000-8000-00805F9B34FB",
+        "name": "Cycle Data",
+        "description": "Notify. Header v1 (transfers started by the 4-byte Cycle Request), 7 bytes LE: u8 flags, u16 cycle, u16 offset, u16 len, then len record bytes. Header v2 (the 9-byte Cycle Request, firmware 0.21.0), 10 bytes LE: u8 flags, u8 index (echoes the request's Data Files entry), u32 cycle, u16 offset, u16 len, then len record bytes. flags: bit0 first chunk of a record, bit1 last chunk, bit2 more data follows in this transfer. The payload is the cycle record as stored (its own CRC32 footer). Under header v2 only, two header-only notifications (len 0, cycle 0, offset 0, index echoed): flags 0x00 is the end marker, sent when a transfer ends other than on a record's last chunk with bit2 clear (nothing in range, a count of 0, a read or scan error); flags 0x04 is a keep-alive, sent at least every 10 s while the unit scans a file before its first chunk."
+    },
+    {
+        "uuid": "464C5558-0008-1000-8000-00805F9B34FB",
+        "name": "Cycle Request",
+        "description": "Write 4 bytes LE: u16 first cycle, u16 last cycle, from the current data file, answered with chunk header v1. Or (firmware 0.21.0) write 9 bytes LE: u8 index (an entry of Data Files 0x002C), u32 first, u32 last, answered with chunk header v2; cycles are numbered from 1 in each file and last above the file's count is clamped to it (0xFFFFFFFF reads to the end). ATT errors: 0x13 (9-byte form) the index is not listed, the entry is not downloadable, first is 0, or first is above a known count; 0x0D a length other than 4 or 9 (firmware before 0.21.0 multi-file download accepts only 4); 0xFE an aborted transfer is still finishing (retry); 0x0E the transfer could not start; 0x81 the SD card was swapped while powered and the device has not yet loaded the new card's index (firmware 0.20.0+, cleared at the next disconnect)."
+    },
+    {
+        "uuid": "464C5558-0009-1000-8000-00805F9B34FB",
+        "name": "Live Reading"
+    },
+    {
+        "uuid": "464C5558-000A-1000-8000-00805F9B34FB",
+        "name": "Time Sync"
+    },
+    {
+        "uuid": "464C5558-000B-1000-8000-00805F9B34FB",
+        "name": "Status"
+    },
+    {
+        "uuid": "464C5558-000C-1000-8000-00805F9B34FB",
+        "name": "Change Passkey"
+    },
+    {
+        "uuid": "464C5558-000D-1000-8000-00805F9B34FB",
+        "name": "Servo Position"
+    },
+    {
+        "uuid": "464C5558-000E-1000-8000-00805F9B34FB",
+        "name": "Servo Hold"
+    },
+    {
+        "uuid": "464C5558-000F-1000-8000-00805F9B34FB",
+        "name": "Save Open Position"
+    },
+    {
+        "uuid": "464C5558-0010-1000-8000-00805F9B34FB",
+        "name": "Save Closed Position"
+    },
+    {
+        "uuid": "464C5558-0011-1000-8000-00805F9B34FB",
+        "name": "Save Rest Position"
+    },
+    {
+        "uuid": "464C5558-0012-1000-8000-00805F9B34FB",
+        "name": "Wake Interval (min)"
+    },
+    {
+        "uuid": "464C5558-0013-1000-8000-00805F9B34FB",
+        "name": "Cycle Offset (min)"
+    },
+    {
+        "uuid": "464C5558-0014-1000-8000-00805F9B34FB",
+        "name": "Baseline Duration (min)"
+    },
+    {
+        "uuid": "464C5558-0015-1000-8000-00805F9B34FB",
+        "name": "Baseline Interval (sec)"
+    },
+    {
+        "uuid": "464C5558-0016-1000-8000-00805F9B34FB",
+        "name": "Burst Duration (min)"
+    },
+    {
+        "uuid": "464C5558-0017-1000-8000-00805F9B34FB",
+        "name": "Burst Interval (sec)"
+    },
+    {
+        "uuid": "464C5558-0018-1000-8000-00805F9B34FB",
+        "name": "Test Cycle",
+        "type": "write",
+        "description": "Trigger compressed test cycle"
+    },
+    {
+        "uuid": "464C5558-0019-1000-8000-00805F9B34FB",
+        "name": "Live Sample",
+        "type": "notify",
+        "description": "Real-time sample streaming during cycle"
+    },
+    {
+        "uuid": "464C5558-001A-1000-8000-00805F9B34FB",
+        "name": "Chamber Volume (mL)",
+        "type": "read/write",
+        "description": "Chamber volume for flux calculation, u16 LE. Read: the effective value (the unit's own, else the config.txt default, else the compiled default; 0x002A geometry_source says which). Write (from firmware 0.21.0): sets the unit's own value in flash, which survives card swaps and is never written to config.txt; a value outside 100-50000 is refused with ATT error 0x13, not clamped; 0x0E if the flash write fails. Moves the measurement-settings marker when the config came from the card."
+    },
+    {
+        "uuid": "464C5558-001B-1000-8000-00805F9B34FB",
+        "name": "Chamber Area (cm²)",
+        "type": "read/write",
+        "description": "Chamber area for flux calculation, u16 LE. Read and write as Chamber Volume (0x001A); range 10-10000."
+    },
+    {
+        "uuid": "464C5558-001C-1000-8000-00805F9B34FB",
+        "name": "CO2 Calibrate",
+        "type": "read/write",
+        "description": "Write 1 byte: 0x01 background cal (fresh air = 400 ppm), 0x02 restore factory cal. Read 1 byte status: 0 idle, 1 in progress, 2 background cal confirmed, 3 failed, 4 factory restored"
+    },
+    {
+        "uuid": "464C5558-001D-1000-8000-00805F9B34FB",
+        "name": "Last Cycle Status",
+        "type": "read",
+        "description": "2 bytes: [status_flags, ext_flags] from most recent cycle"
+    },
+    {
+        "uuid": "464C5558-001E-1000-8000-00805F9B34FB",
+        "name": "Device Time",
+        "type": "read",
+        "description": "Current RTC time as Unix timestamp"
+    },
+    {
+        "uuid": "464C5558-001F-1000-8000-00805F9B34FB",
+        "name": "Servo Open Position (us)",
+        "type": "read",
+        "description": "Saved servo open position in microseconds"
+    },
+    {
+        "uuid": "464C5558-0020-1000-8000-00805F9B34FB",
+        "name": "Servo Closed Position (us)",
+        "type": "read",
+        "description": "Saved servo closed position in microseconds"
+    },
+    {
+        "uuid": "464C5558-0021-1000-8000-00805F9B34FB",
+        "name": "Servo Rest Position (us)",
+        "type": "read",
+        "description": "Saved servo rest position in microseconds"
+    },
+    {
+        "uuid": "464C5558-0022-1000-8000-00805F9B34FB",
+        "name": "Start Mode",
+        "type": "read/write",
+        "description": "0=wait for next slot, 1=immediate start into current cycle window"
+    },
+    {
+        "uuid": "464C5558-0023-1000-8000-00805F9B34FB",
+        "name": "Disconnect Reason",
+        "type": "notify",
+        "description": "Reason for firmware-initiated disconnect — 1 byte: 0x01 idle timeout, 0x02 low battery, 0x03 reserved, 0x04 reed switch, 0x05 power off (the app wrote Power Off 0x002D; from firmware 0.22.0)"
+    },
+    {
+        "uuid": "464C5558-0024-1000-8000-00805F9B34FB",
+        "name": "Lid State",
+        "type": "notify",
+        "description": "Live lid state — 1 byte, 0x00 open, 0x01 closed, notify on change"
+    },
+    {
+        "uuid": "464C5558-0025-1000-8000-00805F9B34FB",
+        "name": "Servo Rest Enabled",
+        "type": "read/write",
+        "description": "Toggle rest-return step — 1 byte, 0x00 disabled (default), 0x01 enabled"
+    },
+    {
+        "uuid": "464C5558-0026-1000-8000-00805F9B34FB",
+        "name": "Servo Move Duration",
+        "type": "read/write",
+        "description": "Servo movement duration in ms — 2 bytes LE uint16, 0 = instant (default); nonzero values clamp to 2000-5000"
+    },
+    {
+        "uuid": "464C5558-0027-1000-8000-00805F9B34FB",
+        "name": "Live Readings Stream",
+        "type": "notify",
+        "description": "Periodic live readings push, 13-byte payload identical to LIVE_READING. Cadence controlled by live_readings_interval_sec config. Fires only when CCC subscribed and no test cycle is active."
+    },
+    {
+        "uuid": "464C5558-0028-1000-8000-00805F9B34FB",
+        "name": "Idle Timeout sec",
+        "type": "read/write",
+        "description": "BLE session idle timeout in seconds — 2 bytes LE uint16. Default 300, range 60-3600, 0 = disabled (no auto-disconnect)."
+    },
+    {
+        "uuid": "464C5558-0029-1000-8000-00805F9B34FB",
+        "name": "Alarm",
+        "type": "read/write",
+        "description": "Sticky data-loss alarm. Read 9 bytes LE: u8 flags (bit0 SD fault, bit1 data file lost, bit2 cycles dropped, bit3 data file refused: not format v3 or written by another unit, from firmware 0.21.0), u32 lost_cycles, u32 first_ts (RTC epoch of the first alarm, 0 = none). Write 1 byte 0xA5 to acknowledge and clear; any other value is ATT 0x13. The flags byte is also advertised as manufacturer data byte 11."
+    },
+    {
+        "uuid": "464C5558-002A-1000-8000-00805F9B34FB",
+        "name": "Data File Identity",
+        "type": "read",
+        "description": "Unit and data-file identity, read-only, paired link, from firmware 0.21.0. 25 bytes LE: u8 file_version (0 no card or no data file adopted; 3 a v3 file; any other value the header version of a file which needs conversion, which the firmware refuses); u8 valid_flags (bit0 file identity present: writer_addr, created_timestamp and device_id_hash, set only for a v3 file; bit1 created_timestamp from a set RTC; bit2 settings_hash recorded; bit3 settings_since recorded; bit4 settings_since from a set RTC; bit5 geometry_source reported, always set from the settings split on; bits 6-7 zero); u8[6] writer_addr (the creating unit's BLE static address, least significant byte first); u32 created_timestamp (RTC epoch s); u32 device_id_hash (djb2 of the device_id label at creation); u32 settings_hash (CRC32 measurement-settings marker); u32 settings_since (RTC epoch s of the first cycle under that marker); u8 geometry_source (0 compiled default, i.e. not set; 1 file default; 2 unit's own; per field the unit's own value wins over the file default, which wins over the compiled default, and the byte is the lower of the two fields' sources). A field whose valid_flags bit is clear is zero and carries no meaning. A v3 file whose writer_addr differs from the connected unit's address was written by another unit and is refused (alarm bit3). Served from RAM, never from the card. ATT error 0x81 while a card swap is pending (as for config writes and Cycle Request)."
+    },
+    {
+        "uuid": "464C5558-002B-1000-8000-00805F9B34FB",
+        "name": "Last Calibration",
+        "type": "read",
+        "description": "Latest CO2 calibration (background calibration or factory restore), read-only, paired link. 19 bytes LE: u8 version (1; 0 = no calibration recorded, all other bytes 0); u8 kind (1 background, 2 factory restore); u8 result (the 0x001C outcome: 2 background OK, 3 failed, 4 factory restored); u8 flags (bit0 co2_before valid, bit1 co2_after valid, bit2 pressure and temperature valid, bit3 timestamp from a set RTC); u32 timestamp (RTC epoch s at the start); u16 co2_before ppm; u16 co2_after ppm; u16 pressure hPa x 10 and i16 temperature degC x 100 (BME280, read with co2_before); u8 firmware major, minor, patch. Kept in the settings store, so it survives a card swap; the full history is CALLOG.CSV on the SD card."
+    },
+    {
+        "uuid": "464C5558-002C-1000-8000-00805F9B34FB",
+        "name": "Data Files",
+        "type": "read",
+        "description": "Every data file on the card, read-only, paired link, long read, from firmware 0.21.0. u8 count (0-16), u8 list_flags (bit0: more than 16 data files on the card, only the first 16 found are listed), then count entries of 24 bytes LE: u8 index (position in the list, what a 9-byte Cycle Request names); u8 kind (0 fluxbot.dat, the current file, listed first; 1 LOSTnnnn.DAT, set aside with a bad header; 2 FRGNnnnn.DAT, another unit's file renamed aside; 3 V2BAKnnn.DAT, the copy kept by a v2 conversion; 4 any other .DAT; 5 ARCHnnnn.DAT, archived by New Data File 0x002E, from firmware 0.23.0); u16 number (the digits of the name, 0 for kinds 0 and 4); u8 file_version (header format_version, 0 when unreadable or without FLUX magic); u8 valid_flags (bit0 identity: writer_addr and created_timestamp from a v3 header; bit1 created_timestamp from a set RTC; bit2 cycle_count known; bit3 downloadable by the 9-byte Cycle Request, set only with bit0; bits 4-7 zero); u8[6] writer_addr (least significant byte first); u32 created_timestamp; u32 cycle_count; u32 file_size (bytes, always valid). A field whose bit is clear is zero. Files other than the current one read count unknown until the first download from them scans the file. The list is rebuilt only at boot, a card adoption, a file creation or a rename, so an index read at connect stays valid for the connection until a New Data File (0x002E) write: read the list again after one. Served from RAM, never from the card. ATT error 0x81 while a card swap is pending."
+    },
+    {
+        "uuid": "464C5558-002D-1000-8000-00805F9B34FB",
+        "name": "Power Off",
+        "type": "write",
+        "description": "Put the unit into System OFF, write-only, paired link, from firmware 0.22.0. Write 1 byte 0xF0. Any other value is ATT 0x13, a length other than 1 is ATT 0x0D, and a write while a test cycle or CO2 calibration runs is ATT 0xFE; a repeat write while a power off is pending succeeds and changes nothing. While one is pending, Test Cycle and CO2 Calibrate writes answer ATT 0xFE. After the write response the unit notifies Disconnect Reason 0x05, disconnects about 1 s later, aborts any cycle transfer, saves an interrupted cycle as incomplete, closes the lid and enters System OFF. Cycles still held in RAM (card absent or refused) are counted as dropped in the Alarm. A reed swipe wakes the unit with a reset; it then advertises at once. Slots during the off period are not recorded."
+    },
+    {
+        "uuid": "464C5558-002E-1000-8000-00805F9B34FB",
+        "name": "New Data File",
+        "type": "write",
+        "description": "Archive the current data file and start a new, empty one, write-only, paired link, from firmware 0.23.0. Write 1 byte 0xDF. The answer comes after the card work, within 13 s. On success fluxbot.dat has been renamed to the first free ARCHnnnn.DAT (Data Files 0x002C kind 5, its bytes unchanged and still downloadable), Cycle Count and Last Collected are 0, the new file has a later created_timestamp and no alarm is raised; a scheduled cycle interrupted by this connection is saved to the old file as incomplete, and cycles held in RAM go there too. A current file which then has no cycles is kept and the write succeeds. ATT errors, all with nothing changed unless stated: 0x05 link not paired; 0x0D a length other than 1; 0x13 any other value; 0xFE a test cycle, CO2 calibration, cycle transfer or power off is in progress, or an earlier write is still finishing; 0x03 config never loaded from the SD card; 0x81 the SD card was swapped and is not loaded yet; 0x11 16 data files are already listed; 0x0E no card, a refused data file, a card error or the time limit, after which an interrupted cycle may already be saved as incomplete and the new file may still appear: read Data File Identity 0x002A again, a changed created_timestamp means it exists. After a success read 0x002C, 0x002A, Cycle Count, Last Collected and Alarm again."
+    }
+]

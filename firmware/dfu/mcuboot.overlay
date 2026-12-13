@@ -1,0 +1,10 @@
+/*
+ * MCUboot build only: applied after dfu/chainload.overlay so MCUboot itself
+ * links at 0x27000 (boot_partition) in the same layout.
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};

@@ -1,0 +1,18 @@
+description: |
+  Senseair Sunrise NDIR CO2 sensor (006-0-0008).
+  Protocol reference: Senseair TDE5531 rev 17 (I2C on the Senseair
+  Sunrise and Sunlight).
+
+compatible: "senseair,sunrise"
+
+include: i2c-device.yaml
+
+properties:
+  en-gpios:
+    type: phandle-array
+    description: |
+      Optional enable pin. When wired and configured the driver can use
+      single-measurement mode with EN-pin shutdown for ~1-3 uA average
+      current at long periods. When absent or floating, the sensor must
+      be tied EN-high (to VBB) and runs in continuous mode.
+      Single-measurement mode is not implemented in v1.

@@ -1,0 +1,38 @@
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "29.0.14206865"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+// Every module which builds native code with CMake (the app's codegen, reanimated, worklets)
+// otherwise uses SDK CMake 3.22.1, whose ninja 1.10 fails on Windows: it loops on "build.ninja
+// still dirty after 100 tries" and cannot open object paths over 260 characters. Pin the SDK
+// CMake named by fluxbotCmakeVersion in gradle.properties; it must be installed in the SDK.
+def fluxbotCmakeVersion = findProperty("fluxbotCmakeVersion")
+subprojects { sub ->
+    ["com.android.application", "com.android.library"].each { pluginId ->
+        sub.plugins.withId(pluginId) {
+            sub.extensions.getByName("androidComponents").finalizeDsl { android ->
+                if (fluxbotCmakeVersion) {
+                    android.externalNativeBuild.cmake.version = fluxbotCmakeVersion
+                }
+            }
+        }
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

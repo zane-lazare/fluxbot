@@ -1,0 +1,248 @@
+/*
+ * Fluxbot - XIAO nRF52840 on the fluxbot_dev rev 1.0 PCB (default overlay)
+ *
+ * Single-bus I²C topology: all I²C peripherals share i2c0.
+ *
+ * Pin map (the spec map, as routed on the fluxbot_dev rev 1.0 PCB):
+ *   D0  / P0.02  — Servo PWM
+ *   D1  / P0.03  — Reed switch (wake interrupt)
+ *   D2  / P0.28  — 5V buck enable (10K pulldown)
+ *   D3  / P0.29  — Hall sensor + battery ADC (shared, AIN5)
+ *   D4  / P0.04  — I²C0 SDA (DS3231 + BME280 + Sunrise)
+ *   D5  / P0.05  — I²C0 SCL (DS3231 + BME280 + Sunrise)
+ *   D6  / P1.11  — SD card power enable (FET gate)
+ *   D7  / P1.12  — SPI CS (SD card)
+ *   D8  / P1.13  — SPI SCK (SD card)
+ *   D9  / P1.14  — SPI MISO (SD card — SO on module silkscreen)
+ *   D10 / P1.15  — SPI MOSI (SD card — SI on module silkscreen)
+ *
+ * NFC pins (P0.09/P0.10) intentionally unused — not broken out to the
+ * XIAO header on this board, so they cannot host an I²C bus anyway.
+ *
+ * Bus topology:
+ *   i2c0 (TWIM0) — DS3231 @ 0x68, BME280 @ 0x76, Sunrise @ 0x6A (provisioned)
+ *   spi3 (SPIM3) — SD card
+ *
+ * Sunrise address: factory default is 0x68 (collides with DS3231). Modules
+ * are provisioned to 0x6A as a one-time bench step (prj-provisioner.conf).
+ *
+ * Cable: BME280 + Sunrise live at the far end of a ~20cm cat5 cable.
+ * Pull-ups: 4.7 kΩ at the XIAO end (offsets ~10 pF cable capacitance).
+ *
+ * Console: USB CDC ACM (the board's common dtsi routes zephyr,console to the
+ * CDC ACM node). The XIAO board-default hardware UART (uart0, on D6/P1.11 +
+ * D7/P1.12) is DISABLED below: its pinctrl otherwise OWNS those pads, which
+ * silently blocks driving D6 (SD power FET enable) and D7 (SD CS) as GPIOs —
+ * gpio_pin_set_dt() returns success but the pad stays UART-driven. The
+ * hardware UART is unused (console is USB CDC, CO2 is I²C).
+ */
+
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/* ============================================
+ * Pin control definitions
+ * ============================================ */
+&pinctrl {
+	/* I2C0: DS3231 + BME280 + Sunrise on D4/D5 (single-bus topology) */
+	i2c0_default: i2c0_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>,
+				<NRF_PSEL(TWIM_SCL, 0, 5)>;
+		};
+	};
+	i2c0_sleep: i2c0_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>,
+				<NRF_PSEL(TWIM_SCL, 0, 5)>;
+			low-power-enable;
+		};
+	};
+
+	/* PWM0: Servo on D0 */
+	pwm0_default: pwm0_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 2)>;
+		};
+	};
+	pwm0_sleep: pwm0_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 2)>;
+			low-power-enable;
+		};
+	};
+
+	/* SPI3: SD card. SCK=D8 (P1.13), MISO=D9 (P1.14), MOSI=D10 (P1.15); CS=D7 (P1.12, cs-gpios). */
+	spi3_default: spi3_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 1, 13)>,
+				<NRF_PSEL(SPIM_MOSI, 1, 15)>,
+				<NRF_PSEL(SPIM_MISO, 1, 14)>;
+		};
+	};
+	spi3_sleep: spi3_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 1, 13)>,
+				<NRF_PSEL(SPIM_MOSI, 1, 15)>,
+				<NRF_PSEL(SPIM_MISO, 1, 14)>;
+			low-power-enable;
+		};
+	};
+};
+
+/* ============================================
+ * I2C0: DS3231 + BME280 + Sunrise (single-bus topology)
+ * Needs external 4.7 kΩ pull-ups on SDA + SCL at the XIAO end of the
+ * cat5 cable to the BME280/Sunrise sensor pod.
+ * ============================================ */
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+
+	/*
+	 * DS3231 at 0x68 — accessed via raw I2C in rtc.c,
+	 * no Zephyr driver node needed.
+	 */
+
+	/* Deferred init: sensors.c inits the BME280 itself and retries it at
+	 * each cycle start if it failed, instead of the kernel trying once at
+	 * boot and leaving it absent until the next reset. */
+	bme280: bme280@76 {
+		compatible = "bosch,bme280";
+		reg = <0x76>;
+		zephyr,deferred-init;
+	};
+
+	sunrise: sunrise@6a {
+		compatible = "senseair,sunrise";
+		reg = <0x6a>;
+		label = "SUNRISE";
+	};
+};
+
+/* I2C1 unused — explicitly disabled. */
+&i2c1 {
+	status = "disabled";
+};
+
+/* UART1 unused — disabled. */
+&uart1 {
+	status = "disabled";
+};
+
+/* UART0 disabled to free D6/P1.11 + D7/P1.12. The XIAO board default enables
+ * uart0 on P1.11/P1.12 and its pinctrl OWNS (and pulls up) those pins, which
+ * blocks using D7/P1.12 as the SD SPI chip-select. Console/shell/logging run on
+ * USB-CDC (board_cdc_acm_uart), not this UART, so disabling it is safe. */
+&uart0 {
+	status = "disabled";
+};
+
+/* ============================================
+ * PWM: Servo motor
+ * ============================================ */
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_default>;
+	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* ============================================
+ * SPI: SD card
+ * ============================================ */
+&spi3 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	pinctrl-0 = <&spi3_default>;
+	pinctrl-1 = <&spi3_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio1 12 GPIO_ACTIVE_LOW>;  /* D7 / P1.12 — needs uart0 disabled (see header) */
+
+	sdhc0: sdhc@0 {
+		compatible = "zephyr,sdhc-spi-slot";
+		reg = <0>;
+		status = "okay";
+		spi-max-frequency = <4000000>;
+		mmc {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+			status = "okay";
+		};
+	};
+};
+
+/* ============================================
+ * Root node: aliases, servo, power GPIOs
+ * ============================================ */
+/ {
+	servo_pwm_dev: servo-pwm {
+		compatible = "pwm-leds";
+		servo_ch: servo_ch {
+			pwms = <&pwm0 0 PWM_USEC(20000) PWM_POLARITY_NORMAL>;
+		};
+	};
+
+	aliases {
+		servo-pwm = &servo_ch;
+		watchdog0 = &wdt0;
+	};
+
+	zephyr,user {
+		/* 5V buck enable — D2 / P0.28, 10K pulldown (default off) */
+		buck5v-en-gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
+
+		/* SD card power FET — D6 / P1.11.
+		 * Si2301 P-FET high-side switch (Source=3V3, Drain=SD VIN):
+		 * gate LOW drives Vgs = -3V3 → FET ON → SD powered.
+		 * Hence ACTIVE_LOW so gpio_pin_set(...,1) actually powers SD on. */
+		sd-power-gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
+
+		/* Pull-up applied in code (power.c) so it can be dropped
+		 * around battery ADC reads — this pin is shared with the
+		 * battery divider. Do not add GPIO_PULL_UP here. */
+		hall-gpios = <&gpio0 29 GPIO_ACTIVE_LOW>;
+
+		/* Reed switch — D1 / P0.03, active low */
+		reed-gpios = <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+
+		/* Battery ADC — D3 / P0.29 = AIN5 (shared with hall sensor) */
+		io-channels = <&adc 5>;
+
+		/* Same pin as the pwm0 pinctrl servo output (D0 / P0.02). Used
+		 * by stop_pwm() to force the line low — nRF52 PWM holds the
+		 * pin in a polarity-dependent state at pulse=0. */
+		servo-force-low-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+/* ============================================
+ * ADC: Battery monitoring
+ * ============================================ */
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* AIN5 = P0.29 (D3) — battery voltage through divider */
+	channel@5 {
+		reg = <5>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+		zephyr,input-positive = <NRF_SAADC_AIN5>;
+		zephyr,resolution = <12>;
+	};
+};
+
+/* ============================================
+ * Watchdog
+ * ============================================ */
+&wdt0 {
+	status = "okay";
+};

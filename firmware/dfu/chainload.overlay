@@ -1,0 +1,70 @@
+/*
+ * Over-the-air update (DFU) layout: MCUboot chain-loaded by the Adafruit UF2
+ * bootloader, which stays in place as the recovery path.
+ *
+ * The UF2 bootloader starts whatever sits at 0x27000 (the application in the
+ * default build). In the DFU build MCUboot sits there instead, and MCUboot
+ * starts slot0. Nothing below 0x27000, at the settings storage or in the UF2
+ * bootloader moves, so bonds and the settings keys survive the move onto
+ * MCUboot.
+ *
+ *   0x00000  MBR + reserved   156 KB  untouched
+ *   0x27000  MCUboot           48 KB  started by the UF2 bootloader
+ *   0x33000  slot0            372 KB  running image (one sector more than
+ *                                     slot1, as swap-using-move needs)
+ *   0x90000  slot1            368 KB  update upload area
+ *   0xEC000  storage           32 KB  NVS settings and bonds, unchanged
+ *   0xF4000  UF2 bootloader    48 KB  unchanged
+ *
+ * Used only by the DFU build (tools/build_dfu.sh), never by the default
+ * image. The application build uses this file as it stands; the MCUboot
+ * build adds dfu/mcuboot.overlay after it to start from boot_partition.
+ * Changing any address here breaks every unit already on MCUboot: the slot
+ * sizes are fixed by the MCUboot each unit carries.
+ */
+
+/delete-node/ &reserved_partition_0;
+/delete-node/ &code_partition;
+/delete-node/ &storage_partition;
+/delete-node/ &boot_partition;
+
+/ {
+	chosen {
+		zephyr,code-partition = &slot0_partition;
+	};
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		reserved_partition_0: partition@0 {
+			label = "SoftDevice-reserved";
+			read-only;
+			reg = <0x00000000 0x00027000>;
+		};
+		boot_partition: partition@27000 {
+			label = "mcuboot";
+			reg = <0x00027000 0x0000C000>;
+		};
+		slot0_partition: partition@33000 {
+			label = "image-0";
+			reg = <0x00033000 0x0005D000>;
+		};
+		slot1_partition: partition@90000 {
+			label = "image-1";
+			reg = <0x00090000 0x0005C000>;
+		};
+		storage_partition: partition@ec000 {
+			label = "storage";
+			reg = <0x000EC000 0x00008000>;
+		};
+		uf2_partition: partition@f4000 {
+			label = "UF2";
+			read-only;
+			reg = <0x000F4000 0x0000C000>;
+		};
+	};
+};
