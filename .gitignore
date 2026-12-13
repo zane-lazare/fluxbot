@@ -1,0 +1,13 @@
+# Build output
+firmware/build/
+firmware/build-*/
+__pycache__/
+.pytest_cache/
+
+# Secrets (the public half of the firmware signing key is not one)
+*.pem
+*.key
+!firmware/dfu/signing-pub.pem
+
+# Editor
+.vscode/
