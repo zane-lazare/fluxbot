@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/logo-dark.png">
+    <img src="img/logo-light.png" alt="Open Fluxbot logo" width="140">
+  </picture>
+</p>
+
 <h1 align="center">Open Fluxbot</h1>
 
 <p align="center"><b>An open soil CO₂ flux chamber for ecological restoration monitoring</b></p>
