@@ -45,6 +45,18 @@ The release notes for each version are on the [Releases](https://github.com/zane
   <img src="img/app-chart.webp" alt="A downloaded measurement cycle, showing the CO2 rise during the closed-lid burst and its fitted slope" width="54%">
 </p>
 
+## Source
+
+The source of the firmware and the app is published here at each release, without the development history:
+
+- `firmware/` holds the unit's firmware, a Zephyr RTOS application in C for the Seeed XIAO nRF52840, built with the
+  nRF Connect SDK v3.2.3. `firmware/README.md` describes the build.
+- `fluxbot-app/` holds the Android app, written in React Native. `fluxbot-app/README.md` and `fluxbot-app/SETUP.md`
+  describe the build.
+- `dev/` holds the Bluetooth service and characteristic UUIDs which the firmware and the app share.
+
+Firmware updates are signed for the unit's bootloader, so a unit only accepts firmware built and signed for it.
+
 ## Funding
 
 <img src="img/eu-emblem.svg" alt="Emblem of the European Union: a circle of twelve gold stars on a blue background" width="120" align="left">
@@ -57,4 +69,5 @@ the European Union nor the granting authority can be held responsible for them.
 
 ## Licence
 
-The app is released under the MIT licence (see `LICENSE`). Copyright (c) 2026 Zane Lazare.
+The firmware and the app are released under the MIT licence (see `LICENSE` and `fluxbot-app/LICENSE`). Copyright (c)
+2026 Zane Lazare.
