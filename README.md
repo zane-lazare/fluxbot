@@ -5,6 +5,11 @@ battery-powered chamber which stays in the ground: at a set interval it closes i
 inside the sealed chamber, opens again and stores the result on an SD card. A field worker then swipes a magnet
 over the lid and downloads the stored measurement cycles over Bluetooth Low Energy with the companion Android app.
 
+<p align="center">
+  <img src="img/20261213_175345.jpg" alt="An Open Fluxbot chamber on its display stand" width="29%">
+  <img src="img/x_all_dark.png" alt="Exploded render of the Open Fluxbot chamber, servo pod and ground box" width="69%">
+</p>
+
 ## Download the Android app
 
 **[Download Fluxbot.apk](https://github.com/zane-lazare/fluxbot/releases/latest/download/Fluxbot.apk)**
